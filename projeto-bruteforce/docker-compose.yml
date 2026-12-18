@@ -1,0 +1,41 @@
+version: "3.8"
+
+services:
+  dvwa:
+    image: vulnerables/web-dvwa
+    container_name: dvwa
+    ports:
+      - "8080:80"
+    networks:
+      - brutenet
+    restart: unless-stopped
+
+  alvo-ftp:
+    image: fauria/vsftpd
+    container_name: alvo-ftp
+    ports:
+      - "2121:21"
+      - "21100-21110:21100-21110"
+    environment:
+      FTP_USER: testuser
+      FTP_PASS: 123456
+      PASV_ADDRESS: 127.0.0.1
+      PASV_MIN_PORT: 21100
+      PASV_MAX_PORT: 21110
+    networks:
+      - brutenet
+    restart: unless-stopped
+
+  alvo-smb:
+    image: dperson/samba
+    container_name: alvo-smb
+    ports:
+      - "1445:445"
+    command: '-u "testuser;123456" -s "compartilhado;/share;yes;no;no;testuser"'
+    networks:
+      - brutenet
+    restart: unless-stopped
+
+networks:
+  brutenet:
+    driver: bridge
